@@ -9,10 +9,7 @@
     <title>Caderno de Erros · Completo + Nuvem</title>
     <link rel="apple-touch-icon" href="https://i.postimg.cc/Pptkggqw/icone.png">
     <link rel="icon" type="image/png" href="https://i.postimg.cc/Pptkggqw/icone.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="caderno-base.css?v=1">
     
     <style>
         * { -webkit-tap-highlight-color: transparent; }
@@ -162,15 +159,18 @@
             padding: 6px 10px; 
             z-index: 1002; 
             border: 1px solid #ddd;
-            max-width: 90vw;
+            max-width: calc(100vw - 16px);
+            width: max-content;
             flex-wrap: nowrap;
-            transition: all 0.1s;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            border-radius: 12px;
         }
         body.dark-mode .text-toolbar { background: #1e293b; border-color: #475569; }
         .text-toolbar button { 
             background: #f1f5f9; border: none; border-radius: 30px; 
             padding: 4px 8px; font-size: 11px; font-weight: 500; 
-            cursor: pointer; touch-action: manipulation; transition: all 0.1s; color: #334155;
+            cursor: pointer; touch-action: manipulation; transition: all 0.1s; color: #334155; flex-shrink: 0;
         }
         body.dark-mode .text-toolbar button { background: #334155; color: #e2e8f0; }
         .text-toolbar button:active { transform: scale(0.95); background: #e2e8f0; }
@@ -198,7 +198,7 @@
         body.dark-mode .mark-blue { background-color: #1e3a8a; color: #dbeafe; }
 
         @media (max-width: 640px) {
-            .text-toolbar { left: 8px !important; right: 8px !important; top: auto !important; bottom: 10px !important; max-width: none; width: auto; flex-wrap: wrap; justify-content: center; border-radius: 18px; }
+            .text-toolbar { gap: 4px; padding: 5px 6px; }
             .text-toolbar button { min-width: 30px; min-height: 30px; }
         }
 
@@ -365,6 +365,12 @@
         body.dark-mode .stats-clickable:hover {
             background: #334155 !important;
         }
+        body.ferramentas-recolhidas #acoesCabecalho,
+        body.ferramentas-recolhidas #ferramentasEditor,
+        body.ferramentas-recolhidas #atalhosAssunto { display:none !important; }
+        #btnRecolherFerramentas { margin-left:auto; min-height:30px; padding:4px 9px; border:1px solid #94a3b8; border-radius:8px; background:#f1f5f9; color:#1e293b; font-size:12px; cursor:pointer; }
+        #btnRecolherFerramentas:focus-visible { outline:3px solid #16a34a; outline-offset:2px; }
+        body.dark-mode #btnRecolherFerramentas { background:#334155; color:#e2e8f0; }
     </style>
     <link rel="stylesheet" href="calendario-inteligente.css?v=1">
     <script src="calendario-inteligente.js?v=1"></script>
@@ -378,7 +384,8 @@
 
 <div class="bg-white border-b p-3 flex flex-wrap justify-between items-center gap-2 sticky top-0 z-10 shadow-sm">
     <h1 class="text-xl font-bold text-green-700">📘 Caderno de Erros</h1>
-    <div class="flex gap-2 items-center flex-wrap">
+    <button id="btnRecolherFerramentas" type="button" aria-expanded="true" aria-controls="acoesCabecalho ferramentasEditor atalhosAssunto">− Minimizar ferramentas</button>
+    <div id="acoesCabecalho" class="flex gap-2 items-center flex-wrap">
         <button id="btnCronograma" class="bg-gray-200 px-2 py-1 rounded text-xs">📅</button>
         <button id="btnExportar" class="bg-gray-200 px-2 py-1 rounded text-xs">📁</button>
         <button id="btnImportar" class="bg-gray-200 px-2 py-1 rounded text-xs">📂</button>
@@ -409,7 +416,7 @@
 
 <div class="flex flex-col md:flex-row gap-4 p-4">
     <div class="flex-1 bg-white rounded-2xl shadow-md border p-4">
-        <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+        <div id="ferramentasEditor" class="flex flex-wrap justify-between items-center mb-3 gap-2">
             <div class="text-sm"><span class="text-gray-500">🏛️ Concurso:</span> <span id="nomeConcurso" class="font-semibold">—</span><br><span class="text-gray-500">📚 Matéria:</span> <span id="nomeMateria" class="font-semibold">—</span><br><span class="text-gray-500">📌 Assunto:</span> <span id="nomeAssunto" class="font-semibold">—</span></div>
             <div class="flex gap-1 flex-wrap">
                 <button class="btn" id="btnBold"><b>N</b></button>
@@ -437,14 +444,25 @@
                 <button id="btnSincDrive" class="btn bg-green-100" title="Backup local">💾</button>
             </div>
         </div>
+        <section id="atalhosAssunto" style="padding:10px;margin-bottom:10px;border:1px solid #86b59b;border-radius:10px;background:#eef8f1;color:#163c2a;">
+                <strong>📕 Erros e revisão deste assunto</strong>
+                <p id="contextoAssunto" style="font-size:12px;margin:6px 0;" role="status">Selecione um assunto para revisar.</p>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <button id="btnPaginaHoje" type="button" class="btn" disabled>📅 Nova página de hoje</button>
+                    <button id="btnFlashcardErro" type="button" class="btn" disabled>🧠 Transformar erro em flashcard</button>
+                    <a id="linkQuestoesAssunto" class="btn" target="_blank" rel="noopener noreferrer" hidden>📝 Questões no Qconcursos</a>
+                    <a id="linkErrosAssunto" class="btn" target="_blank" rel="noopener noreferrer" hidden>❌ Minhas erradas no Qconcursos</a>
+                    <a id="linkUnificadoAssunto" class="btn" target="_blank" rel="noopener noreferrer" hidden>📋 Assunto no Unificado</a>
+                </div>
+                <small style="display:block;font-size:11px;margin-top:6px;">Reabrir o assunto preserva suas páginas. Para criar um flashcard, selecione a regra correta no texto e revise a sugestão antes de salvar.</small>
+            </section>
         <div id="editor" class="editor p-4 border" contenteditable="true"></div>
         <div class="flex justify-between items-center mt-2 px-1"><div id="autoSaveIndicator"><div class="dot"></div><span id="autoSaveText">salvo</span></div><div id="wordCount">0 palavras</div></div>
-        <div class="text-xs text-gray-400 mt-1">📸 Toque na imagem | 🖍️ Selecione texto | 📊 Tabela | <b>1.</b> + espaço = lista numerada | <b>-</b> + espaço = marcadores | 🎹 Ctrl+F = Flashcard | Ctrl+P = Buscar | Ctrl+Alt+E = Expandir | Esc = Sair | 🔢 1,2,3,4 = Responder flashcards</div>
     </div>
 
     <div class="w-full md:w-80 bg-white rounded-2xl shadow-md border p-4 flex flex-col gap-3">
         <div class="bg-green-50 rounded-lg p-2">
-            <div class="section-header" data-section="estatisticas"><h3 class="font-bold text-green-700 text-sm">📊 Estatísticas</h3><span class="toggle-btn" data-section="estatisticas">−</span></div>
+            <div class="section-header" data-section="estatisticas"><h3 class="font-bold text-green-700 text-sm">📊 Estatísticas</h3><button type="button" class="toggle-btn" data-section="estatisticas" aria-controls="sectionEstatisticas" aria-expanded="true" aria-label="Abrir ou recolher estatisticas">−</button></div>
             <div id="sectionEstatisticas" class="section-content text-xs space-y-1">
                 <div>✅ Revisões hoje: <span id="revisoesHoje" class="font-semibold">0</span></div>
                 <div>🔥 Sequência: <span id="streak" class="font-semibold">0</span> dias</div>
@@ -454,11 +472,14 @@
             </div>
         </div>
         <div id="pendenciasContainer" class="bg-yellow-50 rounded-lg p-2 hidden">
-            <div class="section-header" data-section="pendencias"><h3 class="font-bold text-yellow-700 text-sm">⚠️ Pendências por matéria</h3><span class="toggle-btn" data-section="pendencias">−</span></div>
+            <div class="section-header" data-section="pendencias"><h3 class="font-bold text-yellow-700 text-sm">⚠️ Pendências por matéria</h3><button type="button" class="toggle-btn" data-section="pendencias" aria-controls="sectionPendencias" aria-expanded="true" aria-label="Abrir ou recolher pendencias">−</button></div>
+            <button type="button" id="ocultarTodasPendencias" data-nao-alternar>Ocultar pendências</button>
             <div id="sectionPendencias" class="section-content"><div id="listaPendencias" class="text-xs space-y-1 max-h-56 overflow-y-auto"></div></div>
         </div>
 
+        <button type="button" id="mostrarPendenciasOcultas" hidden>Mostrar ocultas</button>
         <div id="painelPastas" class="bg-gray-50 rounded-lg p-2 border" style="scroll-margin-top:80px">
+            
             <div id="navBreadcrumb" class="flex flex-wrap items-center gap-1 text-xs text-gray-500 mb-2"></div>
             <div class="flex justify-between items-center mb-2">
                 <h2 id="navTitulo" class="font-bold text-green-700 text-sm">🏛️ Concursos</h2>
@@ -468,7 +489,7 @@
         </div>
 
         <button id="btnEstudar" class="mt-1 bg-purple-600 text-white py-1 rounded-full text-sm">📖 Estudar (assunto atual)</button>
-        <div><div class="section-header" data-section="flashcards"><h2 class="font-semibold text-gray-700 text-sm">🎴 Flashcards</h2><span class="toggle-btn" data-section="flashcards">−</span></div><div class="section-content" id="sectionFlashcards"><div id="previewFlashcard" class="text-xs text-gray-500 bg-gray-50 p-2 rounded mt-1 max-h-48 overflow-y-auto"></div></div></div>
+        <div><div class="section-header" data-section="flashcards"><h2 class="font-semibold text-gray-700 text-sm">🎴 Flashcards</h2><button type="button" class="toggle-btn" data-section="flashcards" aria-controls="sectionFlashcards" aria-expanded="true" aria-label="Abrir ou recolher flashcards">−</button></div><div class="section-content" id="sectionFlashcards"><div id="previewFlashcard" class="text-xs text-gray-500 bg-gray-50 p-2 rounded mt-1 max-h-48 overflow-y-auto"></div></div></div>
     </div>
 </div>
 
@@ -476,7 +497,7 @@
     <input type="file" id="inputImportar" accept=".json" class="hidden">
 </div>
 
-<div id="modalFlashcard" class="fixed inset-0 bg-black/50 items-center justify-center z-50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-5"><h3 class="text-lg font-bold text-green-700 mb-2">✏️ Flashcard</h3><input type="text" id="inputPergunta" class="w-full bg-gray-100 rounded-xl p-2 mb-2 border" placeholder="Pergunta"><textarea id="inputResposta" rows="3" class="w-full bg-gray-100 rounded-xl p-2 mb-2 border" placeholder="Resposta"></textarea><input type="text" id="inputTags" class="w-full bg-gray-100 rounded-xl p-2 mb-3 border" placeholder="Tags (separadas por vírgula)"><div class="flex gap-2"><button id="modalCancelar" class="flex-1 bg-gray-300 py-2 rounded-xl">Cancelar</button><button id="modalSalvar" class="flex-1 bg-green-600 text-white py-2 rounded-xl">Salvar</button></div></div></div>
+<div id="modalFlashcard" class="fixed inset-0 bg-black/50 items-center justify-center z-50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-5"><h3 class="text-lg font-bold text-green-700 mb-2">✏️ Flashcard</h3><input type="text" id="inputPergunta" class="w-full bg-gray-100 rounded-xl p-2 mb-2 border" placeholder="Pergunta"><textarea id="inputResposta" rows="3" class="w-full bg-gray-100 rounded-xl p-2 mb-2 border" placeholder="Resposta"></textarea><input type="text" id="inputTags" class="w-full bg-gray-100 rounded-xl p-2 mb-3 border" placeholder="Tags (separadas por vírgula)"><div class="mb-3"><label class="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer"><input type="checkbox" id="checkJogarParaFlashcard" checked style="width:16px;height:16px;"> <span>🎴 Jogar para os Flashcards também</span></label></div><div class="flex gap-2"><button id="modalCancelar" class="flex-1 bg-gray-300 py-2 rounded-xl">Cancelar</button><button id="modalSalvar" class="flex-1 bg-green-600 text-white py-2 rounded-xl">Salvar</button></div></div></div>
 <div id="modalConfirmacao" class="fixed inset-0 bg-black/70 items-center justify-center z-50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-5"><h3 class="text-lg font-bold text-red-600 mb-2">⚠️ Atenção!</h3><p class="text-sm mb-3">Digite <strong class="text-red-600">CONFIRMAR</strong> para limpar o caderno:</p><input type="text" id="confirmacaoInput" class="w-full bg-gray-100 rounded-xl p-2 mb-3 border confirm-input" placeholder="CONFIRMAR"><div class="flex gap-2"><button id="confirmacaoCancelar" class="flex-1 bg-gray-300 py-2 rounded-xl">Cancelar</button><button id="confirmacaoOk" class="flex-1 bg-red-600 text-white py-2 rounded-xl">Limpar</button></div></div></div>
 <div id="modalEstudo" class="fixed inset-0 bg-black/80 items-center justify-center z-50 p-4"><div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 relative"><button id="fecharEstudo" class="absolute top-2 right-3 text-gray-500 text-xl">&times;</button><div id="estudoConteudo" class="min-h-[300px] flex flex-col"></div><button id="btnResponderVoz" class="mt-3 bg-purple-600 text-white py-2 rounded-xl text-sm w-full hidden">🎤 Responder por Voz</button></div></div>
 <div id="modalCronograma" class="fixed inset-0 bg-black/70 items-center justify-center z-50 p-4 overflow-y-auto"><div class="bg-white rounded-2xl max-w-2xl w-full p-5 max-h-[90vh] overflow-y-auto"><div class="flex justify-between items-center mb-4"><h2 class="text-xl font-bold text-green-700">📅 Cronograma</h2><button id="fecharCronograma" class="text-gray-500 text-2xl">&times;</button></div><div id="listaTarefas" class="space-y-2 mb-4"></div><div class="border-t pt-4"><h3 class="font-semibold mb-2">➕ Nova Tarefa</h3><div class="flex flex-wrap gap-2"><input type="time" id="novaHora" class="bg-gray-100 rounded-xl p-2 border" value="08:00"><input type="text" id="novaDesc" placeholder="Descrição" class="flex-1 bg-gray-100 rounded-xl p-2 border"><select id="novoTipo" class="bg-gray-100 rounded-xl p-2 border"><option value="flashcard">📇 Flashcard</option><option value="questoes">✏️ Questões</option><option value="correcao">📝 Correção</option><option value="revisao">🔄 Revisão</option><option value="pausa">☕ Pausa</option></select><button id="btnAdicionarTarefa" class="bg-green-600 text-white px-4 py-2 rounded-xl">+</button></div></div></div></div>
@@ -484,17 +505,136 @@
 
 <div id="toast" class="toast">💾</div>
 
+<script>
+// Recolhe o contexto e as barras sem alterar o conteúdo do caderno.
+(() => {
+    const botao=document.getElementById('btnRecolherFerramentas');
+    botao.addEventListener('click',()=>{
+        const recolhido=document.body.classList.toggle('ferramentas-recolhidas');
+        botao.setAttribute('aria-expanded',String(!recolhido));
+        botao.textContent=recolhido?'＋ Maximizar ferramentas':'− Minimizar ferramentas';
+    });
+})();
+// INTEGRACAO_UNIFICADO_ASSUNTO
+/* Núcleo da integração. Incorporado em caderno.html; sem dependência de rede. */
+globalThis.CadernoAssuntoPMPI = (() => {
+    const normalizar = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const materiaChave = value => {
+        const key = normalizar(value);
+        return ({'lingua portuguesa':'portugues','nocoes de informatica':'informatica','atualidades':'conhecimentos gerais'})[key] || key;
+    };
+    const assuntoChave = value => normalizar(value).replace(/\bart(?:igo)?\s+(?:5|144)\b/g,'').replace(/\s+/g,' ').trim();
+    const concursoChave = value => /^(?:pm\s*pi|pmpi)(?:\s|$)|^policia militar do piaui$/.test(normalizar(value)) ? 'pmpi' : normalizar(value);
+    function dataHoje(date = new Date()) {
+        if (!Number.isFinite(date.getTime())) return '';
+        const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+        const get = key => parts.find(p=>p.type===key).value;
+        return `${get('year')}-${get('month')}-${get('day')}`;
+    }
+    function linkQC(value) {
+        try { const u = new URL(value); return u.protocol==='https:' && ['elite.qconcursos.com','www.qconcursos.com','qconcursos.com'].includes(u.hostname) && !u.username && !u.password && u.pathname==='/questoes-de-concursos/questoes' ? u.href : ''; } catch { return ''; }
+    }
+    function validar(payload) {
+        if (!payload || typeof payload.assunto!=='string' || typeof payload.materia!=='string') throw Error('Assunto ou matéria ausente.');
+        const assunto=payload.assunto.trim(),materia=payload.materia.trim();
+        if (!assunto || !materia || assunto.length>220 || materia.length>120) throw Error('Nome de assunto inválido.');
+        const questoes=linkQC(payload.questoes);
+        let erros='';
+        if (questoes) {const u=new URL(questoes);u.searchParams.set('my_questions','wrong');u.searchParams.delete('page');erros=u.href;}
+        return {concurso:'PMPI',materia,assunto,questoes,erros,chave:assuntoChave(assunto),materiaChave:materiaChave(materia)};
+    }
+    function geradorId(dados) {
+        const used=new Set();
+        for(const c of dados.concursos||[]){used.add(Number(c.id));for(const m of c.materias||[]){used.add(Number(m.id));for(const a of m.assuntos||[]){used.add(Number(a.id));for(const p of a.paginas||[])used.add(Number(p.id));}}}
+        for(const f of dados.flashcards||[])used.add(Number(f.id));
+        let id=Date.now();return ()=>{while(used.has(id))id++;used.add(id);return id++;};
+    }
+    function unico(lista,description) {if(lista.length>1)throw Error(`Há mais de um ${description} com esse nome. Escolha ou renomeie as pastas antes de usar o atalho.`);return lista[0];}
+    const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function novaPagina(assunto,id,agora=new Date()) {
+        const hoje=dataHoje(agora);
+        const numero=(assunto.paginas||[]).filter(p=>dataHoje(new Date(p.data||0))===hoje).length+1;
+        const pagina={id:id(),titulo:`Erros · ${hoje} · Pág. ${numero}`,data:agora.toISOString(),cadernoHTML:`<h2>Erros e revisão — ${esc(assunto.nome)}</h2><p><strong>Questão / link:</strong> </p><p><strong>O que errei:</strong> </p><p><strong>Regra correta:</strong> </p><p><strong>Como lembrar:</strong> </p>`};
+        assunto.paginas ||= [];assunto.paginas.push(pagina);assunto.paginaAtualId=pagina.id;return pagina;
+    }
+    function abrir(dados,payload,agora=new Date()) {
+        const p=validar(payload),id=geradorId(dados);
+        const concursos=dados.concursos||[];
+        let concurso=unico(concursos.filter(c=>concursoChave(c.nome)==='pmpi'),'concurso PMPI');
+        const materias=concurso?.materias||[];
+        // Reutilizar o assunto entre pastas equivalentes, sem juntar nem apagar anotações.
+        const candidatas=materias.filter(m=>materiaChave(m.nome)===p.materiaChave);
+        const opcoes=candidatas.flatMap(m=>(m.assuntos||[]).filter(a=>a.unificado?.chave===p.chave || assuntoChave(a.nome)===p.chave).map(a=>({m,a})));
+        const prioridade=({m,a})=>(a?.unificado?.chave===p.chave?100:0)+(normalizar(m.nome)===normalizar(p.materia)?10:0)+(m.id===concurso?.materiaAtualId?1:0);
+        opcoes.sort((a,b)=>prioridade(b)-prioridade(a));
+        let materia=opcoes[0]?.m || candidatas.find(m=>normalizar(m.nome)===normalizar(p.materia)) || candidatas.find(m=>m.id===concurso?.materiaAtualId) || candidatas[0];
+        let assunto=opcoes[0]?.a;
+        // Só criar depois de verificar ambiguidades; nunca criar outra pasta por data.
+        dados.concursos ||= [];
+        if(!concurso){concurso={id:id(),nome:'PMPI',materias:[],materiaAtualId:null};dados.concursos.push(concurso);}
+        concurso.materias ||= [];
+        if(!materia){materia={id:id(),nome:p.materia,assuntos:[],assuntoAtualId:null};concurso.materias.push(materia);}
+        materia.assuntos ||= [];
+        const criado=!assunto;
+        if(!assunto){assunto={id:id(),nome:p.assunto,paginas:[],paginaAtualId:null};materia.assuntos.push(assunto);}
+        // Preservar anotações antigas caso ainda estejam no formato anterior.
+        if(!assunto.paginas){assunto.paginas=[];if(assunto.cadernoHTML){assunto.paginas.push({id:id(),titulo:'Anotações anteriores',data:agora.toISOString(),cadernoHTML:assunto.cadernoHTML});delete assunto.cadernoHTML;}}
+        const previous=assunto.unificado||{};
+        assunto.unificado={...previous,chave:p.chave,materia:p.materia,assunto:p.assunto,questoes:p.questoes||previous.questoes||'',erros:p.erros||previous.erros||''};
+        let pagina=assunto.paginas.find(pg=>pg.id==assunto.paginaAtualId)||assunto.paginas.at(-1);
+        if(!pagina)pagina=novaPagina(assunto,id,agora);
+        concurso.materiaAtualId=materia.id;materia.assuntoAtualId=assunto.id;assunto.paginaAtualId=pagina.id;
+        return {concurso,materia,assunto,pagina,criado};
+    }
+    return {normalizar,materiaChave,assuntoChave,dataHoje,linkQC,validar,geradorId,novaPagina,abrir};
+})();
+
+</script>
 <script type="module">
 // ==================== SUPABASE ====================
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.53.0/+esm';
+const integrado = window.parent !== window && location.origin === window.parent.location.origin && !!window.parent.FlashcardCaderno;
+const createClient = integrado ? null : (await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.53.0/+esm')).createClient;
 
 // Preencha estes dois valores em Project Settings > Data API no Supabase.
 // A publishable key pode ficar no navegador; nunca use secret/service_role aqui.
 const SUPABASE_URL = 'https://bgyfieezwztchyygrnqv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_bb6SVDmItQ8U5ErVtVTfuA_0srzQd2U';
 const supabaseOk = SUPABASE_URL.startsWith('https://') && !SUPABASE_PUBLISHABLE_KEY.startsWith('SUA_');
-const supabase = supabaseOk ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+const supabase = integrado ? window.parent.FlashcardCaderno.client : (supabaseOk ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null);
+function toast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.opacity = '1'; setTimeout(() => t.style.opacity = '0', 2000); }
+function avisarPronto() {
+    if (sincronizacaoInicialConcluida) window.dispatchEvent(new Event('caderno:pronto-local'));
+    if (integrado && sincronizacaoInicialConcluida) {
+        document.body.inert = false;
+        window.parent.postMessage({ tipo: 'caderno:pronto' }, location.origin);
+    }
+}
+if (integrado) document.body.inert = true;
 
+// Download optional editing/export tools only when the user requests them.
+const ferramentas = new Map();
+function carregarFerramenta(nome) {
+    const global = nome === 'pdf' ? 'html2pdf' : 'Cropper';
+    if (window[global]) return Promise.resolve();
+    if (ferramentas.has(nome)) return ferramentas.get(nome);
+    const promise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = nome === 'pdf'
+            ? 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'
+            : 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js';
+        script.onload = () => window[global] ? resolve() : reject(Error('Ferramenta indisponível. Tente novamente.'));
+        script.onerror = () => reject(Error('Não foi possível carregar a ferramenta. Confira sua conexão.'));
+        document.head.appendChild(script);
+        if (nome === 'cropper' && !document.getElementById('cropperCss')) {
+            const css = document.createElement('link');
+            css.id = 'cropperCss'; css.rel = 'stylesheet';
+            css.href = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css';
+            document.head.appendChild(css);
+        }
+    }).catch(error => { ferramentas.delete(nome); throw error; });
+    ferramentas.set(nome, promise);
+    return promise;
+}
 let sincronizacaoInicialConcluida = false;
 function registrarAlteracaoLocal() {
     // Durante a abertura, o aplicativo ainda está escolhendo entre a cópia
@@ -503,6 +643,7 @@ function registrarAlteracaoLocal() {
     if (!sincronizacaoInicialConcluida) return;
     localStorage.setItem('caderno_local_updated_at', new Date().toISOString());
     window.dispatchEvent(new CustomEvent('caderno:alterado'));
+    if (integrado) window.parent.postMessage({ tipo: 'caderno:cards-alterados' }, location.origin);
 }
 
 // ==================== CÓDIGO PRINCIPAL ====================
@@ -510,6 +651,34 @@ function registrarAlteracaoLocal() {
     function abrirModal(id)  { document.getElementById(id).classList.add('ativo'); }
     function fecharModal(id) { document.getElementById(id).classList.remove('ativo'); }
 
+    window.CadernoIntegrado = {
+        cards: () => dados.flashcards.map(card => {
+            const concurso = dados.concursos.find(c => c.id == card.concursoId);
+            const materia = concurso?.materias?.find(m => m.id == card.materiaId);
+            const assunto = materia?.assuntos?.find(a => a.id == card.assuntoId);
+            return { id: String(card.id), origemImportacao: card.origemImportacao || '',
+                concurso: concurso?.nome || 'Sem concurso', materia: materia?.nome || 'Sem matéria',
+                assunto: assunto?.nome || 'Sem assunto', pergunta: card.pergunta, resposta: card.resposta,
+                dica: card.dica || '', tags: card.tags || [] };
+        }),
+        importar: async card => { if (!sincronizacaoInicialConcluida) throw Error('Aguarde a sincronização do caderno.'); salvarEditor(); await importarFlashcardRecebido(card); },
+        salvar: () => { if (sincronizacaoInicialConcluida) salvarEditor(); },
+        migrarImagens: () => migrarImagensBase64Existentes(),
+        recarregar: () => {
+            dados = JSON.parse(localStorage.getItem('dados_concursos')) || { concursos: [], flashcards: [] };
+            cronograma = JSON.parse(localStorage.getItem('cronograma')) || [];
+            migrarDados();
+            concursoAtualId = dados.concursos[0]?.id || null;
+            const concurso = dados.concursos[0];
+            materiaAtualId = concurso?.materiaAtualId || concurso?.materias[0]?.id || null;
+            const materia = concurso?.materias.find(m => m.id == materiaAtualId);
+            assuntoAtualId = materia?.assuntoAtualId || materia?.assuntos[0]?.id || null;
+            const assunto = materia?.assuntos.find(a => a.id == assuntoAtualId);
+            paginaAtualId = assunto?.paginaAtualId || assunto?.paginas[0]?.id || null;
+            navLevel = 'concursos';
+            renderNav(); carregarEditor(); atualizarPreview(); atualizarStats(); atualizarEstatisticas(); atualizarProgresso(); atualizarPendencias();
+        }
+    };
     let dados = JSON.parse(localStorage.getItem('dados_concursos')) || { concursos: [], flashcards: [] };
     let concursoAtualId = null, materiaAtualId = null, assuntoAtualId = null;
     let studyQueue = [], studyIdx = 0, studySessionTotal = 0, respostaEmAndamento = false;
@@ -582,44 +751,54 @@ function registrarAlteracaoLocal() {
     let recognition = null;
     if('webkitSpeechRecognition' in window) { recognition = new webkitSpeechRecognition(); recognition.lang = 'pt-BR'; recognition.continuous = false; recognition.interimResults = false; }
 
-    function salvarTudo() { localStorage.setItem('dados_concursos', JSON.stringify(dados)); registrarAlteracaoLocal(); atualizarStats(); atualizarEstatisticas(); atualizarProgresso(); atualizarPendencias(); }
+    function salvarTudo() { if(window.atualizarHistoricoCaderno)window.atualizarHistoricoCaderno(); localStorage.setItem('dados_concursos', JSON.stringify(dados)); registrarAlteracaoLocal(); atualizarStats(); atualizarEstatisticas(); atualizarProgresso(); atualizarPendencias(); }
     function atualizarStats() { 
         const pendentes = dados.flashcards.filter(f=>new Date(f.proxima_revisao)<=new Date()).length; 
         document.getElementById('statsHeader').innerHTML = `${pendentes} pend.`;
     }
     
+    const preferenciasPendenciasKey = 'caderno_pendencias_ocultas_v1';
+    let pendenciasOcultas = {};
+    try { const saved = JSON.parse(localStorage.getItem(preferenciasPendenciasKey) || '{}'); if (saved && typeof saved === 'object' && !Array.isArray(saved)) pendenciasOcultas = saved; } catch {}
+    function guardarPendenciasOcultas() {
+        localStorage.setItem(preferenciasPendenciasKey, JSON.stringify(pendenciasOcultas));
+        atualizarPendencias();
+    }
+    window.ocultarPendenciaMateria = function(chave, nome) {
+        if (!confirm('Ocultar as pendências de ' + decodeURIComponent(nome) + '? Você pode recuperá-las em Mostrar ocultas.')) return;
+        pendenciasOcultas[chave] = true;
+        guardarPendenciasOcultas();
+    };
+    document.getElementById('ocultarTodasPendencias').onclick = () => {
+        if (!confirm('Ocultar o painel de pendências? Você pode recuperá-lo em Mostrar ocultas.')) return;
+        pendenciasOcultas.painel = true; guardarPendenciasOcultas();
+    };
+    document.getElementById('mostrarPendenciasOcultas').onclick = () => { pendenciasOcultas = {}; guardarPendenciasOcultas(); };
     function atualizarPendencias() {
+        document.getElementById('mostrarPendenciasOcultas').hidden = !Object.keys(pendenciasOcultas).length;
         const pendentes = dados.flashcards.filter(f => new Date(f.proxima_revisao) <= new Date());
-        if (pendentes.length === 0) {
-            document.getElementById('pendenciasContainer').classList.add('hidden');
-            return;
-        }
-        
-        // Agrupar por matéria
-        const porMateria = {};
-        pendentes.forEach(f => {
+        const porMateria = new Map();
+        for (const f of pendentes) {
             const concurso = dados.concursos.find(c => c.id == f.concursoId);
             const materia = concurso?.materias?.find(m => m.id == f.materiaId);
-            const materiaNome = materia ? `${concurso?.nome || '?'} - ${materia.nome}` : 'Sem matéria';
-            if (!porMateria[materiaNome]) {
-                porMateria[materiaNome] = { count: 0, concursoId: f.concursoId, materiaId: f.materiaId };
-            }
-            porMateria[materiaNome].count++;
-        });
-        
+            const chave = encodeURIComponent(JSON.stringify([f.concursoId, f.materiaId]));
+            if (pendenciasOcultas[chave]) continue;
+            if (!porMateria.has(chave)) porMateria.set(chave, {count:0, concursoId:f.concursoId, materiaId:f.materiaId, nome:materia ? `${concurso?.nome || '?'} - ${materia.nome}` : 'Sem matéria'});
+            porMateria.get(chave).count++;
+        }
         const container = document.getElementById('listaPendencias');
-        container.innerHTML = Object.entries(porMateria).map(([nome, info]) => `
-            <div class="pendencia-item flex justify-between items-center" onclick="irParaMateria(${info.concursoId}, ${info.materiaId})">
-                <span>📚 ${escapar(nome)}</span>
-                <div class="flex gap-2 items-center">
-                    <span class="bg-orange-200 text-orange-800 px-2 py-0.5 rounded-full text-xs">${info.count} pend.</span>
-                    <button onclick="event.stopPropagation(); irParaMateria(${info.concursoId}, ${info.materiaId})" class="bg-purple-500 text-white px-2 py-0.5 rounded text-xs">📖 Estudar</button>
+        container.innerHTML = [...porMateria].map(([chave, info]) => `
+            <div class="pendencia-item">
+                <span>📚 ${escapar(info.nome)}</span>
+                <span>${info.count} pend.</span>
+                <div class="pendencia-acoes">
+                    <button type="button" data-concurso="${encodeURIComponent(JSON.stringify(info.concursoId ?? null))}" data-materia="${encodeURIComponent(JSON.stringify(info.materiaId ?? null))}" onclick="irParaMateria(JSON.parse(decodeURIComponent(this.dataset.concurso)), JSON.parse(decodeURIComponent(this.dataset.materia)))">📖 Estudar</button>
+                    <button type="button" data-chave="${chave}" data-nome="${encodeURIComponent(info.nome)}" onclick="ocultarPendenciaMateria(this.dataset.chave, this.dataset.nome)">Ocultar</button>
                 </div>
-            </div>
-        `).join('');
-        document.getElementById('pendenciasContainer').classList.remove('hidden');
+            </div>`).join('');
+        document.getElementById('pendenciasContainer').classList.toggle('hidden', !!pendenciasOcultas.painel || !porMateria.size);
     }
-    
+
     window.irParaMateria = function(concursoId, materiaId) {
         salvarEditor();
         concursoAtualId = concursoId;
@@ -895,14 +1074,16 @@ function registrarAlteracaoLocal() {
         const editor = document.getElementById('editor');
         if (!expanded) { 
             editor.classList.add('expanded'); 
-            expanded = true; 
+            expanded = true;
+            if (integrado) window.parent.postMessage({ tipo: 'caderno:editor-expandido', expanded: true }, location.origin);
             closeBtn = document.createElement('button'); 
             closeBtn.innerText = '✕ Sair (ESC)'; 
             closeBtn.className = 'close-expand'; 
             closeBtn.onclick = () => { 
                 editor.classList.remove('expanded'); 
                 if (closeBtn) closeBtn.remove(); 
-                expanded = false; 
+                expanded = false;
+                if (integrado) window.parent.postMessage({ tipo: 'caderno:editor-expandido', expanded: false }, location.origin);
                 editor.focus(); 
             }; 
             document.body.appendChild(closeBtn); 
@@ -910,7 +1091,8 @@ function registrarAlteracaoLocal() {
         else { 
             editor.classList.remove('expanded'); 
             if (closeBtn) closeBtn.remove(); 
-            expanded = false; 
+            expanded = false;
+            if (integrado) window.parent.postMessage({ tipo: 'caderno:editor-expandido', expanded: false }, location.origin);
         }
         editor.focus();
     };
@@ -930,24 +1112,52 @@ function registrarAlteracaoLocal() {
     function iniciarReconhecimentoVoz(callback) { if(!recognition) { toast("🎤 Voz não suportado"); return; } recognition.onresult = (event) => { callback(event.results[0][0].transcript); }; recognition.onerror = () => toast("🎤 Não entendi"); recognition.start(); toast("🎤 Ouvindo..."); }
     document.getElementById('btnComandoVoz').onclick = () => { iniciarReconhecimentoVoz((texto) => { toast(`Você disse: "${texto}"`); const pendentes = dados.flashcards.filter(f => f.concursoId == concursoAtualId && f.materiaId == materiaAtualId && f.assuntoId == assuntoAtualId && new Date(f.proxima_revisao) <= new Date()); const match = pendentes.find(f => f.resposta.toLowerCase().includes(texto.toLowerCase()) || texto.toLowerCase().includes(f.resposta.toLowerCase())); if(match) { toast(`✅ Encontrado: ${match.pergunta.substring(0,30)}...`); editarFlashcard(match.id); } else { toast("❌ Nenhum flashcard corresponde"); } }); };
 
-    let lastViewportHeight = window.innerHeight;
-    function isKeyboardOpen() { return window.innerHeight < lastViewportHeight - 150; }
-    window.addEventListener('resize', () => { lastViewportHeight = window.innerHeight; if (textToolbar) { textToolbar.remove(); textToolbar = null; } });
+    let selecaoToolbar = null;
+    function posicionarToolbarTexto() {
+        if (!textToolbar?.isConnected || !selecaoToolbar) return;
+        const viewport = window.visualViewport;
+        const x = viewport?.offsetLeft || 0, y = viewport?.offsetTop || 0;
+        const width = viewport?.width || window.innerWidth;
+        const height = viewport?.height || window.innerHeight;
+        const rects = Array.from(selecaoToolbar.getClientRects());
+        const rect = rects.find(r => r.bottom > y && r.top < y + height) || selecaoToolbar.getBoundingClientRect();
+        const toolbar = textToolbar.getBoundingClientRect();
+        const margin = 8, gap = 12;
+        let top = rect.top - toolbar.height - gap;
+        if (top < y + margin) top = rect.bottom + gap;
+        top = Math.max(y + margin, Math.min(top, y + height - toolbar.height - margin));
+        const left = Math.max(x + margin, Math.min(rect.left + rect.width / 2 - toolbar.width / 2, x + width - toolbar.width - margin));
+        textToolbar.style.top = top + 'px';
+        textToolbar.style.left = left + 'px';
+        textToolbar.style.bottom = 'auto';
+    }
+    window.addEventListener('resize', posicionarToolbarTexto);
+    document.addEventListener('scroll', posicionarToolbarTexto, true);
+    window.visualViewport?.addEventListener('resize', posicionarToolbarTexto);
+    window.visualViewport?.addEventListener('scroll', posicionarToolbarTexto);
 
     function mostrarToolbarTexto() {
         const selection = window.getSelection();
-        if (selection.isCollapsed || selection.toString().trim() === "") { if (textToolbar) textToolbar.remove(); return; }
-        const range = selection.getRangeAt(0); const rect = range.getBoundingClientRect();
+        if (!selection.rangeCount || selection.isCollapsed || selection.toString().trim() === "") { if (textToolbar) textToolbar.remove(); return; }
+        const range = selection.getRangeAt(0);
+        if (!document.getElementById('editor').contains(range.commonAncestorContainer)) return;
         if (textToolbar) textToolbar.remove();
         textToolbar = document.createElement('div'); textToolbar.className = 'text-toolbar';
-        const keyboardOpen = isKeyboardOpen(); let left = rect.left + (rect.width / 2) - 230;
-        if (keyboardOpen) { textToolbar.style.bottom = '10px'; textToolbar.style.top = 'auto'; }
-        else { let top = rect.top - 85; if (top < 10) top = rect.bottom + 15; textToolbar.style.top = top + 'px'; textToolbar.style.bottom = 'auto'; }
-        if (left + 460 > window.innerWidth) left = window.innerWidth - 470; if (left < 10) left = 10;
-        textToolbar.style.left = left + 'px';
         const selecaoSalva = range.cloneRange();
+        selecaoToolbar = selecaoSalva;
         textToolbar.innerHTML = `<button id="tbB" style="font-weight:bold">N</button><button id="tbI" style="font-style:italic">I</button><button id="tbU" style="text-decoration:underline">S</button><button id="tbTitulo">H</button><button id="tbLista">•≡</button><button id="tbListaNum">1≡</button><button id="tbFlashcard" style="background:#dbeafe;color:#2563eb">✨</button><input id="tbCorTexto" type="color" value="#2563eb" title="Cor da letra" style="width:30px;height:28px;padding:2px;border:0;background:transparent;cursor:pointer"><button id="tbAmarelo" class="color-btn" title="Marca-texto amarelo" style="background:#fef08a">●</button><button id="tbVerde" class="color-btn" title="Marca-texto verde" style="background:#bbf7d0">●</button><button id="tbAzul" class="color-btn" title="Marca-texto azul" style="background:#bfdbfe">●</button><button id="tbVermelho" class="color-btn" title="Marca-texto vermelho" style="background:#fee2e2">●</button><button id="tbLaranja" class="color-btn" title="Marca-texto laranja" style="background:#ffedd5">●</button><button id="tbRoxo" class="color-btn" title="Marca-texto roxo" style="background:#f3e8ff">●</button><button id="tbApagarMarca" title="Remover marca-texto" style="background:#ef4444;color:white;padding:4px 8px">🧽</button><button id="tbFechar" style="background:#64748b;color:white;padding:4px 8px">✕</button>`;
+        textToolbar.setAttribute('role', 'toolbar');
+        textToolbar.setAttribute('aria-label', 'Formatar seleção; deslize para ver mais opções');
         document.body.appendChild(textToolbar);
+        posicionarToolbarTexto();
+        textToolbar.addEventListener('mousedown', event => {
+            if (event.target.closest('button')) event.preventDefault();
+        });
+        textToolbar.addEventListener('click', event => {
+            if (!event.target.closest('button')) return;
+            const selection = window.getSelection();
+            selection.removeAllRanges(); selection.addRange(selecaoSalva.cloneRange());
+        }, true);
         document.getElementById('tbB').onclick = () => { execCmd('bold'); if (textToolbar) textToolbar.remove(); };
         document.getElementById('tbI').onclick = () => { execCmd('italic'); if (textToolbar) textToolbar.remove(); };
         document.getElementById('tbU').onclick = () => { execCmd('underline'); if (textToolbar) textToolbar.remove(); };
@@ -1039,7 +1249,8 @@ function registrarAlteracaoLocal() {
         document.getElementById('imgRecortar').onclick = () => { abrirRecorte(img); removerToolbarImg(); };
         document.getElementById('imgExcluir').onclick = () => { saveState(); img.remove(); salvarEditor(); saveState(); removerToolbarImg(); toast("🗑️ Imagem removida"); };
     }
-    function abrirRecorte(img) {
+    async function abrirRecorte(img) {
+        try { await carregarFerramenta('cropper'); } catch(error) { toast(error.message); return; }
         const modal = document.createElement('div'); modal.className = 'crop-modal';
         modal.innerHTML = `<div class="crop-container"><img id="cropImg" src="${img.src}" class="crop-image"><div class="recorte-botoes"><button id="cropOk" style="background:#22c55e;color:white;padding:10px 20px;border-radius:40px;font-size:16px">OK</button><button id="cropCancel" style="background:#ef4444;color:white;padding:10px 20px;border-radius:40px;font-size:16px">Cancelar</button></div></div>`;
         document.body.appendChild(modal);
@@ -1144,6 +1355,7 @@ function registrarAlteracaoLocal() {
             tempDiv.remove();
             
             const nomeArquivo = titulo.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.pdf';
+            await carregarFerramenta('pdf');
             await html2pdf().set({ margin: [12, 12, 14, 12], filename: nomeArquivo, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'img'] }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(container).save();
             toast("📄 PDF gerado!");
         } catch(err) { console.error(err); toast("❌ Erro ao gerar PDF"); } finally { document.getElementById('pdfOverlay').classList.remove('ativo'); }
@@ -1180,10 +1392,91 @@ function registrarAlteracaoLocal() {
                 .mark-yellow { background:#fef08a; } .mark-green { background:#bbf7d0; } .mark-blue { background:#bfdbfe; }
             </style><div class="cabecalho-pdf"><h1>📚 ${escapar(assunto.nome)}</h1><p>${escapar(concurso?.nome || '')} › ${escapar(materia?.nome || '')} › ${escapar(assunto.nome)}</p></div>${paginasHTML}<p style="margin-top:20px;color:#64748b;font-size:10px">Gerado em ${new Date().toLocaleString('pt-BR')}</p>`;
             const nomeArquivo = `${assunto.nome}_caderno_completo.pdf`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+            await carregarFerramenta('pdf');
             await html2pdf().set({ margin: [12, 12, 14, 12], filename: nomeArquivo, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'img'] }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(container).save();
             toast("📚 PDF do assunto gerado!");
         } catch (erro) { console.error(erro); toast("❌ Erro ao gerar PDF do assunto."); }
         finally { document.getElementById('pdfOverlay').classList.remove('ativo'); }
+    };
+
+
+    window.atualizarHistoricoCaderno = function() {
+        const lista=document.getElementById('historicoCadernoLista');if(!lista)return;
+        lista.replaceChildren();
+
+        const hojeStr = new Date().toDateString();
+        const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
+        const ontemStr = ontem.toDateString();
+
+        // Seção rápida de páginas criadas/editadas Hoje e Ontem
+        const paginasRecentes = { '📅 Hoje': [], '📅 Ontem': [] };
+        for (const c of dados.concursos) for (const m of c.materias || []) for (const a of m.assuntos || []) {
+            for (const pg of (a.paginas || [])) {
+                const dt = new Date(pg.data).toDateString();
+                if (dt === hojeStr) paginasRecentes['📅 Hoje'].push({ c, m, a, pg });
+                else if (dt === ontemStr) paginasRecentes['📅 Ontem'].push({ c, m, a, pg });
+            }
+        }
+        for (const [rotulo, itens] of Object.entries(paginasRecentes)) {
+            if (!itens.length) continue;
+            const det = document.createElement('details');
+            det.className = 'historico-pasta';
+            det.open = (rotulo === '📅 Hoje');
+            const sum = document.createElement('summary');
+            sum.style.fontWeight = '700'; sum.style.color = '#15803d';
+            sum.textContent = `${rotulo} (${itens.length} anotações)`;
+            det.append(sum);
+            itens.forEach(({ c, m, a, pg }) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = `📓 [${m.nome}] ${pg.titulo}`;
+                b.onclick = () => {
+                    salvarEditor(); concursoAtualId = c.id; materiaAtualId = m.id; assuntoAtualId = a.id;
+                    navLevel = 'paginas'; abrirPagina(pg.id); atualizarPreview();
+                    window.dispatchEvent(new Event('caderno:fechar-paineis'));
+                };
+                det.append(b);
+            });
+            lista.append(det);
+        }
+
+        for (const c of dados.concursos) for (const m of c.materias || []) {
+            const materia=document.createElement('details');
+            const cab=document.createElement('summary');cab.textContent=c.nome+' › '+m.nome;materia.append(cab);
+            for (const a of m.assuntos || []) {
+                const cards=dados.flashcards.filter(f=>f.concursoId==c.id && f.materiaId==m.id && f.assuntoId==a.id);
+                if (!cards.length && !a.paginas?.length) continue;
+                const assunto=document.createElement('details'),titulo=document.createElement('summary');
+                titulo.textContent=a.nome+' · '+cards.length+' cards';assunto.append(titulo);
+                if(cards.length){
+                    const estudar=document.createElement('button');estudar.type='button';estudar.textContent='▶ Responder cards deste assunto';
+                    estudar.onclick=()=>{studyQueue=cards.slice();studyIdx=0;studySessionTotal=cards.length;estudoModalAberto=true;window.dispatchEvent(new Event('caderno:fechar-paineis'));abrirModal('modalEstudo');mostrarCard();};assunto.append(estudar);
+                    const pendentes=cards.filter(f=>new Date(f.proxima_revisao)<=new Date());
+                    if(pendentes.length){const revisar=document.createElement('button');revisar.type='button';revisar.textContent='🔄 Revisar '+pendentes.length+' pendentes';revisar.onclick=()=>{studyQueue=pendentes.slice();studyIdx=0;studySessionTotal=pendentes.length;estudoModalAberto=true;window.dispatchEvent(new Event('caderno:fechar-paineis'));abrirModal('modalEstudo');mostrarCard();};assunto.append(revisar);}
+                }
+                if(cards.length){
+                    const perguntas=document.createElement('details'),cab=document.createElement('summary');cab.textContent='🎴 Ver perguntas';perguntas.append(cab);
+                    perguntas.addEventListener('toggle',()=>{if(!perguntas.open || perguntas.dataset.carregado)return;perguntas.dataset.carregado='true';
+                    for(const card of cards){const responder=document.createElement('button');responder.type='button';responder.textContent=card.pergunta;responder.onclick=()=>{studyQueue=[card];studyIdx=0;studySessionTotal=1;estudoModalAberto=true;window.dispatchEvent(new Event('caderno:fechar-paineis'));abrirModal('modalEstudo');mostrarCard();};perguntas.append(responder);}
+                    });
+                    assunto.append(perguntas);
+                }
+                for(const pg of [...(a.paginas||[])].sort((x,y)=>new Date(y.data)-new Date(x.data))){
+                    const abrir=document.createElement('button');abrir.type='button';abrir.textContent='📓 '+pg.titulo;abrir.onclick=()=>{salvarEditor();concursoAtualId=c.id;materiaAtualId=m.id;assuntoAtualId=a.id;navLevel='paginas';abrirPagina(pg.id);atualizarPreview();window.dispatchEvent(new Event('caderno:fechar-paineis'));};assunto.append(abrir);
+                }
+                materia.append(assunto);
+            }
+            if(materia.children.length>1)lista.append(materia);
+        }
+        if(!lista.children.length)lista.textContent='Nenhum caderno ou card cadastrado.';
+    };
+    window.prepararColaCaderno=function(texto){
+        if(!concursoAtualId||!materiaAtualId||!assuntoAtualId){toast('Selecione o assunto antes de cadastrar.');return false;}
+        const partes=String(texto).replace(/\r\n?/g,'\n').trim().split(/\n[\t ]*\n+/);
+        editandoFlashcardId=null;
+        document.getElementById('inputPergunta').value=partes.shift()||'';
+        document.getElementById('inputResposta').value=partes.join('\n\n');
+        document.getElementById('inputTags').value='';abrirModal('modalFlashcard');return true;
     };
 
     // ==================== NAVEGAÇÃO EM PASTAS (Concursos > Matérias > Assuntos > Páginas) ====================
@@ -1214,7 +1507,68 @@ function registrarAlteracaoLocal() {
         });
     }
 
-    function renderNav() {
+
+    // A API só pode alterar o caderno depois da sincronização inicial.
+    function contextoAtualDoCaderno() {
+        const concurso=dados.concursos.find(c=>c.id==concursoAtualId);
+        const materia=concurso?.materias?.find(m=>m.id==materiaAtualId);
+        const assunto=materia?.assuntos?.find(a=>a.id==assuntoAtualId);
+        return {concurso,materia,assunto};
+    }
+    function atualizarAtalhosDoAssunto() {
+        const {materia,assunto}=contextoAtualDoCaderno();
+        const enabled=sincronizacaoInicialConcluida && !!assunto;
+        document.getElementById('btnPaginaHoje').disabled=!enabled;
+        document.getElementById('btnFlashcardErro').disabled=!enabled;
+        document.getElementById('contextoAssunto').textContent=assunto ? materia.nome+' › '+assunto.nome : 'Selecione um assunto para revisar.';
+        const info=assunto?.unificado;
+        for(const [id,url] of [['linkQuestoesAssunto',info?.questoes],['linkErrosAssunto',info?.erros]]){
+            const link=document.getElementById(id);const seguro=CadernoAssuntoPMPI.linkQC(url);
+            link.hidden=!seguro;if(seguro)link.href=seguro;else link.removeAttribute('href');
+        }
+        const link=document.getElementById('linkUnificadoAssunto');
+        link.hidden=!info;
+        if(info)link.href='https://caiomascedo.github.io/unificado/#assunto='+encodeURIComponent(info.assunto||assunto.nome);
+        else link.removeAttribute('href');
+    }
+    window.CadernoIntegrado.abrirAssunto = async recebido => {
+        if(!sincronizacaoInicialConcluida)throw Error('Aguarde a sincronização do caderno.');
+        salvarEditor();
+        const resultado=CadernoAssuntoPMPI.abrir(dados,recebido);
+        concursoAtualId=resultado.concurso.id;materiaAtualId=resultado.materia.id;
+        assuntoAtualId=resultado.assunto.id;paginaAtualId=resultado.pagina.id;navLevel='paginas';
+        salvarTudo();renderNav();carregarEditor();atualizarPreview();atualizarCabecalho();
+        atualizarAtalhosDoAssunto();
+        toast(resultado.criado?'📕 Caderno do assunto preparado.':'📕 Mesmo caderno reaberto; suas páginas foram preservadas.');
+    };
+    document.getElementById('btnPaginaHoje').onclick=()=>{
+        if(!sincronizacaoInicialConcluida)return;
+        const {assunto}=contextoAtualDoCaderno();if(!assunto)return;
+        salvarEditor();
+        const pagina=CadernoAssuntoPMPI.novaPagina(assunto,CadernoAssuntoPMPI.geradorId(dados));
+        paginaAtualId=pagina.id;navLevel='paginas';
+        salvarTudo();renderNav();carregarEditor();atualizarCabecalho();atualizarAtalhosDoAssunto();
+        document.getElementById('editor').focus();toast('📅 Nova página de hoje criada neste mesmo assunto.');
+    };
+    document.getElementById('btnFlashcardErro').onclick=()=>{
+        if(!sincronizacaoInicialConcluida)return;
+        const {assunto}=contextoAtualDoCaderno();if(!assunto)return;
+        const editor=document.getElementById('editor'),selection=window.getSelection();
+        const trecho=selection?.anchorNode && editor.contains(selection.anchorNode) ? selection.toString().trim() : '';
+        const texto=editor.innerText||'';
+        const regra=texto.split(/Regra correta:\s*/i)[1]?.split(/Como lembrar:/i)[0]?.trim()||'';
+        let pergunta='Qual é a regra correta sobre '+assunto.nome+'?',resposta=trecho||regra;
+        if(trecho.includes('::')){const partes=trecho.split('::');pergunta=partes.shift().trim();resposta=partes.join('::').trim();}
+        editandoFlashcardId=null;
+        document.getElementById('inputPergunta').value=pergunta;
+        document.getElementById('inputResposta').value=resposta;
+        document.getElementById('inputTags').value='erro, revisão, PMPI';
+        abrirModal('modalFlashcard');
+        toast('🧠 Sugestão editável. O flashcard só será criado ao salvar.');
+    };
+    window.addEventListener('caderno:pronto-local',atualizarAtalhosDoAssunto);
+
+    function renderNav() { if(window.atualizarHistoricoCaderno)window.atualizarHistoricoCaderno();
         const breadcrumb = document.getElementById('navBreadcrumb');
         const titulo = document.getElementById('navTitulo');
         const lista = document.getElementById('navLista');
@@ -1247,6 +1601,7 @@ function registrarAlteracaoLocal() {
             if (!paginas.length) { lista.innerHTML = '<div class="text-gray-400 text-sm p-1">Nenhuma página. Toque em + para registrar o estudo de hoje.</div>'; }
             else lista.innerHTML = paginas.map(p => `<div class="flex justify-between items-center p-2 rounded ${paginaAtualId == p.id ? 'bg-green-100 ring-1 ring-green-400' : 'bg-gray-50'} hover:bg-green-50"><span class="text-sm font-medium cursor-pointer flex-1 truncate" onclick="abrirPagina(${p.id})">📅 ${formatarData(p.data)} — ${escapar(p.titulo)}</span><div><button onclick="renomearPagina(${p.id})" class="text-xs text-gray-600 mr-1">✏️</button><button onclick="excluirPagina(${p.id})" class="text-xs text-red-600">🗑️</button></div></div>`).join('');
         }
+        atualizarAtalhosDoAssunto();
         btnNovo.title = navLevel === 'concursos' ? 'Novo concurso' : navLevel === 'materias' ? 'Nova matéria' : navLevel === 'assuntos' ? 'Novo assunto' : 'Nova página (estudo de hoje)';
     }
 
@@ -1368,9 +1723,39 @@ function registrarAlteracaoLocal() {
         else if (navLevel === 'paginas') adicionarPagina();
     };
 
+
+    window.estadoEditorCaderno = function() {
+        const {concurso,materia,assunto}=contextoAtualDoCaderno();
+        const pagina=assunto?.paginas?.find(p=>p.id==paginaAtualId);
+        const faltando=[];if(!concurso)faltando.push('o concurso');if(!materia)faltando.push('a matéria');if(!assunto)faltando.push('o assunto');if(!pagina)faltando.push('uma página de estudo');
+        return {concurso:concurso?.nome||'',materia:materia?.nome||'',assunto:assunto?.nome||'',sincronizado:sincronizacaoInicialConcluida,editavel:!!pagina && document.getElementById('editor').getAttribute('contenteditable')==='true',faltando};
+    };
+    window.prepararEscritaCaderno = function(destino) {
+        if(!sincronizacaoInicialConcluida)throw Error('Aguarde a sincronização antes de cadastrar.');
+        for(const key of ['concurso','materia','assunto'])if(!String(destino[key]||'').trim())throw Error('Preencha concurso, matéria e assunto.');
+        const contexto=contextoAtualDoCaderno(),normalizar=CadernoAssuntoPMPI.normalizar;
+        const encontrar=(lista,nome,atual)=>{if(atual && normalizar(atual.nome)===normalizar(nome))return atual;const encontrados=lista.filter(x=>normalizar(x.nome)===normalizar(nome));if(encontrados.length>1)throw Error('Há pastas com nomes iguais. Escolha o destino no painel de pastas.');return encontrados[0];};
+        dados.concursos ||= [];
+        let concurso=encontrar(dados.concursos,destino.concurso,contexto.concurso);
+        let materia=encontrar(concurso?.materias||[],destino.materia,concurso===contexto.concurso?contexto.materia:null);
+        let assunto=encontrar(materia?.assuntos||[],destino.assunto,materia===contexto.materia?contexto.assunto:null);
+        salvarEditor();const id=CadernoAssuntoPMPI.geradorId(dados);
+        if(!concurso){concurso={id:id(),nome:destino.concurso.trim(),materias:[]};dados.concursos.push(concurso);}
+        concurso.materias ||= [];if(!materia){materia={id:id(),nome:destino.materia.trim(),assuntos:[]};concurso.materias.push(materia);}
+        materia.assuntos ||= [];if(!assunto){assunto={id:id(),nome:destino.assunto.trim(),paginas:[]};materia.assuntos.push(assunto);}
+        assunto.paginas ||= [];let pagina=assunto.paginas.find(p=>p.id==assunto.paginaAtualId)||assunto.paginas.at(-1);
+        if(!pagina)pagina=CadernoAssuntoPMPI.novaPagina(assunto,id);
+        concursoAtualId=concurso.id;materiaAtualId=materia.id;assuntoAtualId=assunto.id;paginaAtualId=pagina.id;
+        concurso.materiaAtualId=materia.id;materia.assuntoAtualId=assunto.id;assunto.paginaAtualId=pagina.id;navLevel='paginas';
+        salvarTudo();renderNav();carregarEditor();atualizarPreview();atualizarCabecalho();document.getElementById('editor').focus();toast('Caderno pronto para escrever.');
+    };
+
     function carregarEditor() {
         const editor = document.getElementById('editor');
-        if (!concursoAtualId || !materiaAtualId || !assuntoAtualId || !paginaAtualId) { editor.innerHTML = ""; editor.setAttribute('contenteditable', 'false'); undoStack = []; redoStack = []; atualizarContadorPalavras(); return; }
+        const contexto=contextoAtualDoCaderno();
+        const existente=contexto.assunto?.paginas?.find(p=>p.id==paginaAtualId)||contexto.assunto?.paginas?.find(p=>p.id==contexto.assunto.paginaAtualId)||contexto.assunto?.paginas?.at(-1);
+        paginaAtualId=existente?.id||null;
+        if (!existente) { editor.innerHTML = ""; editor.setAttribute('contenteditable', 'false'); undoStack = []; redoStack = []; atualizarContadorPalavras(); atualizarCabecalho(); return; }
         editor.setAttribute('contenteditable', 'true');
         const concurso = dados.concursos.find(c => c.id == concursoAtualId);
         const materia = concurso?.materias?.find(m => m.id == materiaAtualId);
@@ -1383,6 +1768,7 @@ function registrarAlteracaoLocal() {
     }
 
     function atualizarCabecalho() {
+        atualizarAtalhosDoAssunto();
         const c = dados.concursos.find(c=>c.id==concursoAtualId); const m = c?.materias?.find(m=>m.id==materiaAtualId); const a = m?.assuntos?.find(a=>a.id==assuntoAtualId);
         const p = a?.paginas?.find(p=>p.id==paginaAtualId);
         document.getElementById('nomeConcurso').innerText = c?.nome||"—";
@@ -1418,6 +1804,11 @@ function registrarAlteracaoLocal() {
 
     window.abrirNoSiteFlashcards = function(id) {
         const card = dados.flashcards.find(f => f.id == id);
+        if (integrado && card) {
+            salvarEditor();
+            window.parent.postMessage({ tipo: 'caderno:abrir-original', idImportacao: card.origemImportacao, cadernoId: String(card.id) }, location.origin);
+            return;
+        }
         if (!card?.origemImportacao) {
             toast('ℹ️ Este card foi criado no Caderno e não possui um original no site de Flashcards.');
             return;
@@ -1432,12 +1823,63 @@ function registrarAlteracaoLocal() {
         if (!concursoAtualId || !materiaAtualId || !assuntoAtualId) { preview.innerHTML = ""; return; }
         const cards = dados.flashcards.filter(f => f.concursoId == concursoAtualId && f.materiaId == materiaAtualId && f.assuntoId == assuntoAtualId);
         if (!cards.length) { preview.innerHTML = "Nenhum flashcard"; return; }
-        preview.innerHTML = cards.map(c => { const dias = getDiasRestante(c.proxima_revisao); const badgeClass = dias <= 0 ? 'urgent' : (dias === 1 ? 'today' : ''); const badgeText = dias <= 0 ? '⚠️ Vencido' : (dias === 1 ? '📅 Hoje' : `📅 em ${dias} dias`); const origem = c.origemImportacao ? `<button onclick="event.stopPropagation(); abrirNoSiteFlashcards(${c.id})" class="text-xs text-purple-700" title="Abrir este card no site de Flashcards">🧠 Flashcard</button>` : ''; return `<div class="flashcard-item cursor-pointer" onclick="editarFlashcard(${c.id})"><div class="flashcard-header"><div class="font-bold text-sm truncate">📌 ${escapar(c.pergunta)}</div><span class="revisao-badge ${badgeClass}">${badgeText}</span></div><div class="flex justify-end gap-2 mt-1">${origem}<button onclick="event.stopPropagation(); editarFlashcard(${c.id})" class="text-xs text-blue-600">✏️</button><button onclick="event.stopPropagation(); excluirFlashcard(${c.id})" class="text-xs text-red-600">🗑️</button></div></div>`; }).join('');
+        preview.innerHTML = cards.map(c => { const dias = getDiasRestante(c.proxima_revisao); const badgeClass = dias <= 0 ? 'urgent' : (dias === 1 ? 'today' : ''); const badgeText = dias <= 0 ? '⚠️ Vencido' : (dias === 1 ? '📅 Hoje' : `📅 em ${dias} dias`); const origem = (integrado || c.origemImportacao) ? `<button onclick="event.stopPropagation(); abrirNoSiteFlashcards(${c.id})" class="text-xs text-purple-700" title="Estudar este card nos Flashcards">🧠 Flashcard</button>` : ''; return `<div class="flashcard-item cursor-pointer" onclick="editarFlashcard(${c.id})"><div class="flashcard-header"><div class="font-bold text-sm truncate">📌 ${escapar(c.pergunta)}</div><span class="revisao-badge ${badgeClass}">${badgeText}</span></div><div class="flex justify-end gap-2 mt-1">${origem}<button onclick="event.stopPropagation(); editarFlashcard(${c.id})" class="text-xs text-blue-600">✏️</button><button onclick="event.stopPropagation(); excluirFlashcard(${c.id})" class="text-xs text-red-600">🗑️</button></div></div>`; }).join('');
     }
     window.editarFlashcard = function(id) { const card = dados.flashcards.find(f=>f.id==id); if(!card) return; editandoFlashcardId = id; document.getElementById('inputPergunta').value = card.pergunta; document.getElementById('inputResposta').value = card.resposta; document.getElementById('inputTags').value = (card.tags || []).join(', '); abrirModal('modalFlashcard'); };
     window.excluirFlashcard = function(id) { if(confirm("Excluir?")) { dados.flashcards = dados.flashcards.filter(f=>f.id!=id); salvarTudo(); atualizarPreview(); atualizarStats(); toast("🗑️ Excluído"); } };
     function criarFlashcard() { if(!concursoAtualId || !materiaAtualId || !assuntoAtualId){ alert("Selecione concurso, matéria e assunto"); return; } const sel = window.getSelection().toString().trim(); let pergunta = sel, resposta = ""; if(sel.includes("::")) { let partes = sel.split("::"); pergunta = partes[0].trim(); resposta = partes.slice(1).join("::").trim(); } editandoFlashcardId = null; document.getElementById('inputPergunta').value = pergunta; document.getElementById('inputResposta').value = resposta; document.getElementById('inputTags').value = ''; abrirModal('modalFlashcard'); setTimeout(() => document.getElementById(pergunta ? 'inputResposta' : 'inputPergunta').focus(), 50); }
-    function salvarFlashcard() { const p = document.getElementById('inputPergunta').value.trim(); const r = document.getElementById('inputResposta').value.trim(); const tagsStr = document.getElementById('inputTags').value.trim(); const tags = tagsStr ? tagsStr.split(',').map(t=>t.trim()).filter(t=>t) : []; if(!p || !r){ alert("Preencha"); return; } if(editandoFlashcardId) { const card = dados.flashcards.find(f=>f.id==editandoFlashcardId); if(card) { card.pergunta = p; card.resposta = r; card.tags = tags; salvarTudo(); atualizarPreview(); toast("✅ Atualizado!"); } } else { dados.flashcards.push({ id: Date.now(), concursoId: concursoAtualId, materiaId: materiaAtualId, assuntoId: assuntoAtualId, pergunta: p, resposta: r, tags: tags, intervalo: 0, repeticoes: 0, facilidade: 2.5, proxima_revisao: new Date().toISOString() }); salvarTudo(); atualizarPreview(); atualizarStats(); toast("✨ Flashcard criado!"); } fecharModal('modalFlashcard'); }
+    function salvarFlashcard() {
+        const p = document.getElementById('inputPergunta').value.trim();
+        const r = document.getElementById('inputResposta').value.trim();
+        const tagsStr = document.getElementById('inputTags').value.trim();
+        const tags = tagsStr ? tagsStr.split(',').map(t=>t.trim()).filter(t=>t) : [];
+        const jogarParaFlashcard = document.getElementById('checkJogarParaFlashcard')?.checked ?? true;
+        if(!p || !r){ alert("Preencha"); return; }
+        if(editandoFlashcardId) {
+            const card = dados.flashcards.find(f=>f.id==editandoFlashcardId);
+            if(card) {
+                card.pergunta = p; card.resposta = r; card.tags = tags;
+                salvarTudo(); atualizarPreview(); toast("✅ Atualizado!");
+            }
+        } else {
+            const novoId = Date.now();
+            dados.flashcards.push({ id: novoId, concursoId: concursoAtualId, materiaId: materiaAtualId, assuntoId: assuntoAtualId, pergunta: p, resposta: r, tags: tags, intervalo: 0, repeticoes: 0, facilidade: 2.5, proxima_revisao: new Date().toISOString() });
+            salvarTudo(); atualizarPreview(); atualizarStats();
+
+            // Salvar automaticamente nos Flashcards se solicitado
+            if (jogarParaFlashcard) {
+                try {
+                    const concurso = dados.concursos.find(c => c.id == concursoAtualId);
+                    const materia = concurso?.materias?.find(m => m.id == materiaAtualId);
+                    const assunto = materia?.assuntos?.find(a => a.id == assuntoAtualId);
+                    const estadoFlash = JSON.parse(localStorage.getItem('flashcards_estado') || 'null');
+                    if (estadoFlash && Array.isArray(estadoFlash.flashcards)) {
+                        estadoFlash.flashcards.push({
+                            pergunta: p,
+                            resposta: r,
+                            tags: tags,
+                            concurso: concurso?.nome || 'PMPI',
+                            materia: materia?.nome || 'Geral',
+                            assunto: assunto?.nome || 'Caderno',
+                            topico: 'Caderno de Erros',
+                            nivel: 'medio',
+                            importadoEm: novoId
+                        });
+                        estadoFlash.total = estadoFlash.flashcards.length;
+                        estadoFlash.statusCard = estadoFlash.statusCard || [];
+                        estadoFlash.statusCard.push('nao');
+                        estadoFlash.respondido = estadoFlash.respondido || [];
+                        estadoFlash.respondido.push(false);
+                        localStorage.setItem('flashcards_estado', JSON.stringify(estadoFlash));
+                        toast("✨ Salvo no Caderno e nos Flashcards!");
+                    }
+                } catch(e) { console.warn('Falha ao espelhar no flashcards_estado:', e); }
+            } else {
+                toast("✨ Flashcard criado!");
+            }
+        }
+        fecharModal('modalFlashcard');
+    }
     document.getElementById('btnCriarFlashcard').onclick = criarFlashcard;
     document.getElementById('modalCancelar').onclick = () => fecharModal('modalFlashcard');
     document.getElementById('modalSalvar').onclick = salvarFlashcard;
@@ -1447,7 +1889,7 @@ function registrarAlteracaoLocal() {
         if (studyIdx >= studyQueue.length) { document.getElementById('estudoConteudo').innerHTML = `<div class="study-shell rounded-2xl p-8 text-center my-auto"><div class="text-5xl mb-4">🎉</div><h3 class="text-2xl font-bold text-green-700 mb-2">Revisão concluída!</h3><p class="text-gray-600 mb-5">Você revisou ${studySessionTotal} flashcard(s) nesta sessão.</p><button onclick="document.getElementById('fecharEstudo').click()" class="bg-green-600 text-white px-6 py-3 rounded-xl font-bold">✅ Finalizar</button></div>`; estudoModalAberto = false; atualizarStats(); return; } 
         const card = studyQueue[studyIdx]; estudoFlipped = false; respostaEmAndamento = false;
         const percentualSessao = studySessionTotal ? Math.round((studyIdx / studySessionTotal) * 100) : 0;
-        const botaoOrigem = card.origemImportacao ? `<button onclick="abrirNoSiteFlashcards(${card.id})" class="mt-3 bg-indigo-600 text-white py-2 rounded-xl text-sm w-full">🧠 Abrir no site de Flashcards</button>` : '';
+        const botaoOrigem = (integrado || card.origemImportacao) ? `<button onclick="abrirNoSiteFlashcards(${card.id})" class="mt-3 bg-indigo-600 text-white py-2 rounded-xl text-sm w-full">🧠 Estudar nos Flashcards</button>` : '';
         document.getElementById('estudoConteudo').innerHTML = `<div class="study-shell rounded-2xl p-3 mb-3"><div class="flex justify-between text-xs font-bold text-gray-600 mb-2"><span>🧠 ${studyIdx+1} de ${studySessionTotal}</span><span>${percentualSessao}%</span></div><div class="study-progress"><div style="width:${percentualSessao}%"></div></div></div><div class="relative w-full aspect-[4/3] mb-4 cursor-pointer" onclick="virarCard()"><div class="card-inner w-full h-full" id="estudoInner"><div class="front study-front p-5 rounded-2xl flex flex-col items-center justify-center text-center"><div class="study-label">❓ Pergunta</div><div class="text-xl font-bold leading-relaxed">${escapar(card.pergunta)}</div><div class="text-sm text-green-700 font-semibold mt-5">Toque para revelar ✨</div></div><div class="back study-back p-5 rounded-2xl flex flex-col items-center justify-center text-center"><div class="study-label">✅ Resposta revelada</div><div class="study-answer text-lg font-semibold leading-relaxed mb-3">${escapar(card.resposta)}</div></div></div></div><div id="botoesDif" class="hidden grid grid-cols-3 gap-3 mt-2"><button onclick="responder(2)" class="study-rate bg-red-500 p-3 rounded-xl text-white font-bold">🔴 Difícil</button><button onclick="responder(3)" class="study-rate bg-orange-500 p-3 rounded-xl text-white font-bold">🟠 Médio</button><button onclick="responder(4)" class="study-rate bg-green-500 p-3 rounded-xl text-white font-bold">🟢 Fácil</button></div><div id="feedbackResposta"></div>${botaoOrigem}<button id="estudoBtnVoz" class="mt-3 bg-purple-600 text-white py-2 rounded-xl text-sm w-full">🎤 Responder por Voz</button>`;
         const quadroEstudo = document.querySelector('#estudoInner')?.parentElement;
         const textoGrande = (card.pergunta.length + card.resposta.length + (card.dica || '').length) > 420;
@@ -1485,7 +1927,10 @@ function registrarAlteracaoLocal() {
     function adicionarTarefa() { const hora = document.getElementById('novaHora').value; const desc = document.getElementById('novaDesc').value.trim(); const tipo = document.getElementById('novoTipo').value; if (!desc) { alert("Digite"); return; } cronograma.push({ hora, descricao: desc, tipo }); localStorage.setItem('cronograma', JSON.stringify(cronograma)); registrarAlteracaoLocal(); renderCronograma(); document.getElementById('novaDesc').value = ''; toast("✅ Adicionada"); }
     window.editarTarefa = function(i) { const t = cronograma[i]; const nh = prompt("Horário:", t.hora); if (!nh) return; const nd = prompt("Descrição:", t.descricao); if (nd===null) return; t.hora = nh; t.descricao = nd; localStorage.setItem('cronograma', JSON.stringify(cronograma)); registrarAlteracaoLocal(); renderCronograma(); };
     window.excluirTarefa = function(i) { if(confirm("Remover?")){ cronograma.splice(i,1); localStorage.setItem('cronograma', JSON.stringify(cronograma)); registrarAlteracaoLocal(); renderCronograma(); } };
-    document.getElementById('btnCronograma').onclick = () => { if (window.CalendarioInteligente) window.CalendarioInteligente.abrir(); else { renderCronograma(); abrirModal('modalCronograma'); } };
+    document.getElementById('btnCronograma').onclick = () => {
+        if (window.CalendarioInteligente) window.CalendarioInteligente.abrir();
+        else { renderCronograma(); abrirModal('modalCronograma'); }
+    };
     document.getElementById('fecharCronograma').onclick = () => fecharModal('modalCronograma');
     document.getElementById('btnAdicionarTarefa').onclick = adicionarTarefa;
 
@@ -1496,7 +1941,7 @@ function registrarAlteracaoLocal() {
     document.getElementById('btnSincDrive').onclick = () => { const data = JSON.stringify({ dados, cronograma }, null, 2); const blob = new Blob([data], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`backup_caderno_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`; a.click(); URL.revokeObjectURL(a.href); toast("💾 Backup local"); };
     document.getElementById('btnExportar').onclick = () => { const data = JSON.stringify({ dados, cronograma }, null, 2); const blob = new Blob([data], {type:"application/json"}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`caderno_${Date.now()}.json`; a.click(); URL.revokeObjectURL(a.href); toast("📁 Exportado"); };
     document.getElementById('btnImportar').onclick = () => document.getElementById('inputImportar').click();
-    document.getElementById('inputImportar').onchange = (e) => { if(e.target.files[0]) { const reader = new FileReader(); reader.onload = (ev) => { try { const imp = JSON.parse(ev.target.result); if (imp.dados && imp.cronograma) { dados = imp.dados; cronograma = imp.cronograma; migrarDados(); salvarTudo(); localStorage.setItem('cronograma', JSON.stringify(cronograma)); location.reload(); } else throw new Error(); } catch { alert("Inválido"); } }; reader.readAsText(e.target.files[0]); } e.target.value=''; };
+    document.getElementById('inputImportar').onchange = (e) => { if(e.target.files[0]) { const reader = new FileReader(); reader.onload = (ev) => { try { const imp = JSON.parse(ev.target.result); if (imp.dados && imp.cronograma) { dados = imp.dados; cronograma = imp.cronograma; migrarDados(); salvarTudo(); localStorage.setItem('cronograma', JSON.stringify(cronograma)); if (integrado) window.CadernoIntegrado.recarregar(); else location.reload(); } else throw new Error(); } catch { alert("Inválido"); } }; reader.readAsText(e.target.files[0]); } e.target.value=''; };
 
     function toggleSection(sectionId) {
         const content = document.getElementById(`section${sectionId.charAt(0).toUpperCase() + sectionId.slice(1)}`);
@@ -1504,15 +1949,16 @@ function registrarAlteracaoLocal() {
         if (!content || !btn) return;
         if (content.classList.contains('minimized')) { content.classList.remove('minimized'); btn.textContent = '−'; }
         else { content.classList.add('minimized'); btn.textContent = '+'; }
+        btn.setAttribute('aria-expanded', String(!content.classList.contains('minimized')));
         let estado = JSON.parse(localStorage.getItem('minimizado') || '{}'); estado[sectionId] = content.classList.contains('minimized'); localStorage.setItem('minimizado', JSON.stringify(estado));
     }
     function initMinimizado() {
         const salvo = localStorage.getItem('minimizado');
         const estado = JSON.parse(salvo || '{}');
         if (!salvo && window.innerWidth <= 768) { estado.estatisticas = true; estado.pendencias = true; localStorage.setItem('minimizado', JSON.stringify(estado)); }
-        ['flashcards', 'estatisticas', 'pendencias'].forEach(s => { const content = document.getElementById(`section${s.charAt(0).toUpperCase() + s.slice(1)}`); const btn = document.querySelector(`.toggle-btn[data-section="${s}"]`); if (content && estado[s]) { content.classList.add('minimized'); if (btn) btn.textContent = '+'; } });
+        ['flashcards', 'estatisticas', 'pendencias'].forEach(s => { const content = document.getElementById(`section${s.charAt(0).toUpperCase() + s.slice(1)}`); const btn = document.querySelector(`.toggle-btn[data-section="${s}"]`); if (content && estado[s]) { content.classList.add('minimized'); if (btn) { btn.textContent = '+'; btn.setAttribute('aria-expanded', 'false'); } } });
     }
-    document.querySelectorAll('.section-header').forEach(h => { const secao = h.getAttribute('data-section'); h.addEventListener('click', (e) => { if (e.target.classList && e.target.classList.contains('toggle-btn')) return; toggleSection(secao); }); const btn = h.querySelector('.toggle-btn'); if (btn) { btn.addEventListener('click', (e) => { e.stopPropagation(); toggleSection(secao); }); } });
+    document.querySelectorAll('.section-header').forEach(h => { h.addEventListener('click', e => { if (e.target.closest('[data-nao-alternar]')) return; toggleSection(h.dataset.section); }); });
     document.getElementById('btnIrPastas').onclick = () => { salvarEditor(); navLevel = 'concursos'; renderNav(); document.getElementById('painelPastas').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
     if (!dados.concursos.length) { dados.concursos = [{ id: 1, nome: "PMPI", materias: [{ id: 11, nome: "Português", assuntos: [{ id: 111, nome: "Concordância", paginas: [{ id: 1110, titulo: "Página 1", data: new Date().toISOString(), cadernoHTML: "<p>Exemplo. <strong>Negrito</strong> e <em>itálico</em> funcionam!</p>" }], paginaAtualId: 1110 }], assuntoAtualId: 111 }], materiaAtualId: 11 }]; dados.flashcards = [{ id: 1001, concursoId: 1, materiaId: 11, assuntoId: 111, pergunta: "O que é concordância?", resposta: "Verbo concorda com o sujeito.", tags: ["gramática"], intervalo: 0, repeticoes: 0, facilidade: 2.5, proxima_revisao: new Date().toISOString() }]; salvarTudo(); }
@@ -1576,7 +2022,9 @@ function registrarAlteracaoLocal() {
             return;
         }
 
-        const cardExistente = dados.flashcards.find(card => card.origemImportacao === recebido.idImportacao);
+        salvarEditor();
+        const cardExistente = dados.flashcards.find(card => (recebido.cadernoId && String(card.id) === String(recebido.cadernoId)) || card.origemImportacao === recebido.idImportacao);
+        if (cardExistente && !cardExistente.origemImportacao) cardExistente.origemImportacao = recebido.idImportacao;
         const cardJaExiste = !!cardExistente;
         if (cardExistente && recebido.siteOrigem) cardExistente.siteOrigem = recebido.siteOrigem;
 
@@ -1673,7 +2121,7 @@ if (supabaseOk) {
     const loginModal = document.getElementById('loginModal');
     function abrirLoginModal() { loginModal.classList.add('open'); }
     function fecharLoginModal() { loginModal.classList.remove('open'); }
-    document.getElementById('userAvatar').onclick = abrirLoginModal;
+    document.getElementById('userAvatar').onclick = integrado ? () => toast('A mesma conta dos Flashcards está conectada.') : abrirLoginModal;
     document.getElementById('closeLoginModal').onclick = fecharLoginModal;
     loginModal.onclick = (e) => { if (e.target === loginModal) fecharLoginModal(); };
     
@@ -1726,6 +2174,7 @@ if (supabaseOk) {
         const syncKey = 'cadernoSyncDoneV2';
         if (sessionStorage.getItem(syncKey) === user.id) {
             sincronizacaoInicialConcluida = true;
+            avisarPronto();
             return;
         }
         try {
@@ -1739,6 +2188,7 @@ if (supabaseOk) {
                     sessionStorage.setItem(syncKey, user.id);
                     sincronizacaoInicialConcluida = true;
                     await salvarDadosNaNuvem(true);
+                    avisarPronto();
                     return;
                 }
                 if (data.dados) localStorage.setItem('dados_concursos', JSON.stringify(data.dados));
@@ -1747,13 +2197,17 @@ if (supabaseOk) {
                 sessionStorage.setItem(syncKey, user.id);
                 sincronizacaoInicialConcluida = true;
                 toast("📥 Dados carregados!");
-                location.reload();
+                if (integrado) { window.CadernoIntegrado.recarregar(); avisarPronto(); } else location.reload();
             } else {
                 sessionStorage.setItem(syncKey, user.id);
                 sincronizacaoInicialConcluida = true;
                 await salvarDadosNaNuvem(true);
+                avisarPronto();
             }
-        } catch(e) { console.error(e); toast("❌ Erro ao carregar: " + e.message); }
+        } catch(e) {
+            console.error(e); toast("❌ Erro ao carregar: " + e.message);
+            if (integrado) window.parent.postMessage({ tipo: 'caderno:erro', mensagem: 'Não foi possível carregar o caderno da nuvem. Tente novamente.' }, location.origin);
+        }
     }
     
     async function loginGoogle() { try { const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split('#')[0] } }); if (error) throw error; } catch(e) { toast("❌ " + e.message); } }
@@ -1777,8 +2231,8 @@ if (supabaseOk) {
         const user = session?.user || null;
         atualizarInterface(user);
         if (user && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN')) {
-            if (sessionStorage.getItem('cadernoSyncDoneV2') === user.id) { sincronizacaoInicialConcluida = true; setTimeout(() => migrarImagensBase64Existentes().catch(e => console.error('Migração de imagens:', e)), 1200); }
-            else setTimeout(() => carregarDadosDoUsuario(), 500);
+            if (sessionStorage.getItem('cadernoSyncDoneV2') === user.id) { sincronizacaoInicialConcluida = true; avisarPronto(); setTimeout(() => window.CadernoIntegrado.migrarImagens().catch(e => console.error('Migração de imagens:', e)), 1200); }
+            else setTimeout(() => carregarDadosDoUsuario(), integrado ? 0 : 500);
         } else if (!user) sincronizacaoInicialConcluida = false;
     });
 
@@ -1790,5 +2244,6 @@ if (supabaseOk) {
     document.getElementById('userAvatar').onclick = () => alert('Configure a URL e a chave publicável do Supabase no início do script.');
 }
 </script>
-</body>
+<script src="melhorias-caderno.js?v=5"></script></body>
 </html>
+
